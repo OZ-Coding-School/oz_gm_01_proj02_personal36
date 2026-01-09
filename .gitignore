@@ -97,3 +97,13 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+/Assets/02-1.Data/
+/Assets/03-0.Pfb/
+/Assets/03-1.Sprite/
+/Assets/04.Anim/
+/Assets/05.Reso/
+/Assets/06.Effect/
+/Assets/07.UI/
+/Assets/08.Sound/
+/Assets/09.Font/

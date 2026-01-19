@@ -25,6 +25,9 @@ public class Anim : MonoBehaviour
     public State curState = State.Idle;
     public AnimancerState _curAtkState; // 차지 공격 상태 추적용
 
+    private float _vibTimer = 0f;
+    public float vibInterval = 0.4f; // 발소리 간격 (달릴 때)
+
     private void Awake()
     {
         Animancer.OptionalWarning.ProOnly.Disable();    //애니맨서 라이트의 프로 전용 기능 사용경고를 강제로 끔 
@@ -61,6 +64,16 @@ public class Anim : MonoBehaviour
             var clip = isRun ? runClip : walkClip;  //달리기 중이면 런클립, 아니면 걷기클립 저장
             _anim.Play(clip, 0.1f);     //클립 재생
             curState = isRun ? State.Run : State.Move;  //현재 상태 저장
+
+            if (isRun)              // 달리기 중일 때 진동 발생
+            {
+                _vibTimer += Time.deltaTime;
+                if (_vibTimer >= vibInterval)
+                {
+                    _vibTimer = 0f;
+                    EmitVi(20f); // 20m 반경 진동
+                }
+            }
         }
         //else if (spd < -0.01f) // 후진 (걷는건 후진 빼버림) 
         //{
@@ -69,10 +82,43 @@ public class Anim : MonoBehaviour
         //}
         else            //정지
         {
+            _vibTimer = 0f; // 정지 시 타이머 초기화
             if (curState != State.Idle) // 이미 Idle이면 중복 재생 방지
             {
                 _anim.Play(idleClip, 0.1f);
                 curState = State.Idle;
+            }
+        }
+    }
+
+  
+    private void EmitVi(float power)       // 진동 발사 함수
+    {
+        // 현재 검색하는 레이어 번호를 로그로 찍어 확인 
+        int layer = LayerMask.GetMask("Leader");
+
+        // 검색 반경 내에 콜라이더가 하나라도 있는지 먼저 확인
+        Collider2D[] groups = Physics2D.OverlapCircleAll(transform.position, power, layer);
+
+        if (groups.Length == 0)
+        {
+            Debug.Log($"주변에 Leader 레이어를 가진 2D콜라이더가 없음. 거리: {power}");
+            return;
+        }
+
+        foreach (var col in groups)
+        {
+            //감지된 커맨더의 OnVibration 함수 호출
+            if (col.TryGetComponent<Mst_Commander>(out var commander))
+            {
+                commander.OnVi(transform.position, power);  //커멘드의 OnVi 함수 이벤트 발동
+
+                Debug.LogWarning("달리기 이벤트 발생함");
+            }
+            else
+            {
+                // 레이어는 맞는데 스크립트를 못 찾는 경우 
+                Debug.Log("Leader 레이어는 찾았으나 Mst_Commander 스크립트가 없음: " + col.gameObject.name);
             }
         }
     }

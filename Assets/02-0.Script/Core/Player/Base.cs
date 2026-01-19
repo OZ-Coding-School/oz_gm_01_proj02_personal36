@@ -7,9 +7,15 @@ using UnityEngine;
 public class Base : MonoBehaviour
 {
     [SerializeField] StatData_Sc data;
+    [SerializeField] protected StatData_Mst data_Mst; // 몬스터 데이터 할당
 
-    public float maxHP, curHP, dmg, dmg2;
-    public bool isDead = false;
+    [HideInInspector] public float maxHP, curHP, dmg, dmg2;
+    [HideInInspector] public bool isDead = false;
+
+    [HideInInspector] public bool isInvincible = false; // 무적 여부 (Invincible State)
+
+    // 받는 데미지 배율 변수 (1.0이면 100%, 0.5면 50%)
+    [HideInInspector] public float dmgM = 1f;        // dmgModify
 
     public System.Action OnDead; //사망 시 발생하는 이벤트 
 
@@ -27,7 +33,6 @@ public class Base : MonoBehaviour
 
             dmg = data.Dmg;
             dmg2 = data.Dmg2;
-
         }
 
         // 자식이나 자신에게서 렌더러를 찾아 초기화 (독립성 부여)
@@ -43,7 +48,9 @@ public class Base : MonoBehaviour
     {
         if (isDead) { return; }
 
-        curHP -= dmg;
+        float finalDmg = dmg * dmgM;    //받을데미지 * 데미지 배율(차지시 절반) 
+        curHP -= finalDmg;
+
         HitRed();   // 데미지를 입을 때 붉은색 연출 호출
 
         if (curHP <= 0) { curHP = 0; Die(); }   //사망
@@ -65,7 +72,7 @@ public class Base : MonoBehaviour
     {
         if (isDead) return;
 
-        if (other.CompareTag("Monster"))
+        if (other.CompareTag("Mst"))
         {
             OnContactMonster(other.transform.position);
         }

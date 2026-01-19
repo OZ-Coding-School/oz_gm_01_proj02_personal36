@@ -11,7 +11,7 @@ public class pCon : MonoBehaviour
     [SerializeField, Tooltip("스탯 데이터")] StatData_Sc data;
     //[SerializeField, Tooltip("벽 레이어")] LayerMask wallLayer;
 
-    public WpnType curWpn = WpnType.Melee; // 현재 장착 무기 
+    [HideInInspector] public WpnType curWpn = WpnType.Melee; // 현재 장착 무기 
 
     //현재 상태 
     float curHP;
@@ -38,6 +38,9 @@ public class pCon : MonoBehaviour
     {
         if (_base.isDead) { return; }
 
+        // 차징 상태면 받는데미지 절반으로 줄여줌 
+        HandleDmg();
+
         //  공격이나 차지 중에는 이동 및 방향 전환 입력을 무시
         if (_anim.curState == Anim.State.Atk || _anim.curState == Anim.State.Charge)
         {
@@ -54,7 +57,18 @@ public class pCon : MonoBehaviour
     }
 
 
-
+    private void HandleDmg()
+    {
+        //  상태가 Charge일 때만 dmgModify를 0.5로 낮춤 
+        if (_anim.curState == Anim.State.Charge)
+        {
+            _base.dmgM = 0.5f;
+        }
+        else
+        {
+            _base.dmgM = 1.0f; //  평소에는 100% 데미지 수령
+        }
+    }
 
     private void OnTriggerEnter(Collider other)
     {

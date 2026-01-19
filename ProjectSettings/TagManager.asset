@@ -15,8 +15,8 @@ TagManager:
   - UI
   - Ground
   - Mst
-  - 
-  - 
+  - Leader
+  - Player
   - 
   - 
   - 
@@ -40,6 +40,9 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Mst
+    uniqueID: 41063961
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0

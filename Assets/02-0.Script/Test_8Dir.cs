@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Player8DirMv : MonoBehaviour // Mv: Movement (이동)
+public class Test_8Dir : MonoBehaviour // Mv: Movement (이동)
 {
     [Header("설정")]
     public float moveSpeed = 5f;        // [매개변수] 이동 속도

@@ -20,7 +20,7 @@ public class MstMove : MonoBehaviour
     {
         if (isMov) return;
 
-        // *** [모듈화] "플레이어"로 가는 경로를 가져와라 (연관성 제거)
+        // "플레이어"로 가는 경로를 가져와라 (연관성 제거)
         path = transform.GetPath("Player");
 
         if (path != null && path.Count > 1) StartCoroutine(FollowPath());
